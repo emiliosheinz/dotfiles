@@ -14,6 +14,15 @@
             "command": "ws-agents set idle"
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/forge-resume.sh"
+          }
+        ]
       }
     ],
     "UserPromptSubmit": [
@@ -65,7 +74,8 @@
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "caveman@caveman": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "frontend-design@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
