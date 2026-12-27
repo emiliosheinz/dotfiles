@@ -25,23 +25,22 @@ is_finished() {
   awk '/^## /{h=($0 ~ /^## Handoff/)} h && /^- Next:/' "$1" | grep -qiE 'shipped|complete'
 }
 
-candidates=()
-for f in "$specs"/*/state.md; do
-  [[ -f $f ]] && ! is_finished "$f" && candidates+=("$f")
-done
-(( ${#candidates[@]} )) || exit 0
+# Forge names a workspace's slug after its tmux session (the ws workspace name).
+workspace=""
+[[ -n $TMUX ]] && workspace=$(tmux display-message -p -t "${TMUX_PANE:-}" '#S' 2>/dev/null)
 
-# Prefer the slug this session touched last (from its transcript); else the newest state.md.
 state=""
-transcript=$(field transcript_path)
-if [[ -f $transcript ]]; then
-  while read -r slug; do
-    for f in "${candidates[@]}"; do
-      [[ $f == "$specs/$slug/state.md" ]] && { state=$f; break 2; }
-    done
-  done < <(grep -oE '\.specs/[A-Za-z0-9._-]+/' "$transcript" 2>/dev/null | tail -r 2>/dev/null | sed 's|^\.specs/||; s|/$||' | awk '!seen[$0]++')
+if [[ -n $workspace && -f $specs/$workspace/state.md ]]; then
+  is_finished "$specs/$workspace/state.md" && exit 0
+  state=$specs/$workspace/state.md
+else
+  candidates=()
+  for f in "$specs"/*/state.md; do
+    [[ -f $f ]] && ! is_finished "$f" && candidates+=("$f")
+  done
+  (( ${#candidates[@]} )) || exit 0
+  state=$(ls -t "${candidates[@]}" 2>/dev/null | head -n1)
 fi
-[[ -n $state ]] || state=$(ls -t "${candidates[@]}" 2>/dev/null | head -n1)
 [[ -n $state ]] || exit 0
 
 body=$(cat -- "$state" 2>/dev/null) || exit 0
